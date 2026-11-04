@@ -26,37 +26,37 @@ load_dotenv()
 
 def get_connection() -> mysql.connector.MySQLConnection:
     """
-    Create and return a new MySQL connection using credentials
-    stored in environment variables.
-
-    Returns
-    -------
-    mysql.connector.MySQLConnection
-        An open, auto-commit disabled connection.
-
-    Raises
-    ------
-    MySQLError
-        If the connection cannot be established (wrong credentials,
-        server down, etc.). The error is also surfaced to the
-        Streamlit UI via st.error().
+    Connect to MySQL using Streamlit Secrets or local environment variables.
+    Supports local development and Aiven cloud deployment.
     """
+
     try:
+        # Read credentials from Streamlit Secrets first.
+        # If unavailable, use local .env variables.
+        def get_setting(key, default):
+            try:
+                return st.secrets.get(key, os.getenv(key, default))
+            except Exception:
+                return os.getenv(key, default)
+
         conn = mysql.connector.connect(
-            host=os.getenv("DB_HOST", "localhost"),
-            port=int(os.getenv("DB_PORT", 3306)),
-            user=os.getenv("DB_USER", "root"),
-            password=os.getenv("DB_PASSWORD", ""),
-            database=os.getenv("DB_NAME", "hr_analytics"),
+            host=get_setting("DB_HOST", "localhost"),
+            port=int(get_setting("DB_PORT", 3306)),
+            user=get_setting("DB_USER", "root"),
+            password=get_setting("DB_PASSWORD", ""),
+            database=get_setting("DB_NAME", "hr_analytics"),
             charset="utf8mb4",
             autocommit=False,
-            connection_timeout=10,
+            connection_timeout=15,
+            ssl_disabled=False
         )
+
         return conn
+
     except MySQLError as exc:
         st.error(
             f"❌ **Database connection failed:** {exc}\n\n"
-            "Please check your `.env` file and ensure MySQL is running."
+            "Please check your database credentials and connection settings."
         )
         raise
 
