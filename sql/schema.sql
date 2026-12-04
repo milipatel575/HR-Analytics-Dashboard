@@ -6,7 +6,7 @@
 -- Run with: mysql -u root -p < sql/schema.sql
 -- =============================================================
 
-DROP DATABASE IF EXISTS hr_analytics;
+
 CREATE DATABASE IF NOT EXISTS hr_analytics
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
